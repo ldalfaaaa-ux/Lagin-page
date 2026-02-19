@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MODA VIVA - Loja de Roupas</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary: #1a1a1a;
+            --accent: #d4a574;
+            --accent-hover: #c49464;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #fafafa;
+        }
+        
+        h1, h2, h3, .serif {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .hero-gradient {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #1a1a1a 100%);
+        }
+        
+        .text-gradient {
+            background: linear-gradient(135deg, #d4a574 0%, #e8c9a8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        
+        .product-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .product-card:hover .product-image {
+            transform: scale(1.05);
+        }
+        
+        .product-image {
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .admin-sidebar {
+            background: linear-gradient(180deg, #1a1a1a 0%, #2d2d2d 100%);
+        }
+        
+        .nav-link {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .cart-slide {
+            transform: translateX(100%);
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        .cart-slide.open {
+            transform: translateX(0);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .toast {
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+        
+        .toast.show {
+            transform: translateX(0);
+        }
+        
+        .size-btn.active {
+            background: #1a1a1a;
+            color: white;
+        }
+        
+        .admin-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .admin-card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .chart-bar {
+            transition: height 0.5s ease;
+        }
+        
+        .category-pill {
+            transition: all 0.3s ease;
+        }
+        
+        .category-pill:hover {
+            transform: scale(1.05);
+        }
+        
+        .category-pill.active {
+            background: #1a1a1a;
+            color: white;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 flex items-center gap-2">
+        <i class="fas fa-check-circle"></i>
+        <span id="toast-message">Operação realizada com sucesso!</span>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl transform transition-all">
+            <div class="text-center mb-6">
+                <h2 class="text-2xl font-bold serif mb-2">Acesso Administrativo</h2>
+                <p class="text-gray-600">Entre com suas credenciais</p>
+            </div>
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input type="email" id="adminEmail" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-yellow-600 focus:border-transparent" placeholder="admin@modaviva.com" value="admin@modaviva.com">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Senha</label>
+                    <input type="password" id="adminPassword" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-yellow-600 focus:border-transparent" placeholder="••••••" value="admin123">
+                </div>
+                <button type="submit" class="w-full bg-gray-900 text-white py-2 rounded-lg hover:bg-gray-800 transition-colors">
+                    Entrar
+                </button>
+            </form>
+            <button onclick="closeLoginModal()" class="mt-4 text-sm text-gray-500 hover:text-gray-700 w-full">
+                Cancelar
+            </button>
+        </div>
+    </div>
+
+    <!-- Product Modal -->
+    <div id="productModal" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="grid md:grid-cols-2 gap-0">
+                <div class="relative h-96 md:h-full bg-gray-100">
+                    <img id="modalImage" src="" alt="" class="w-full h-full object-cover">
+                    <button onclick="closeProductModal()" class="absolute top-4 left-4 bg-white rounded-full p-2 shadow-lg hover:bg-gray-100">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                </div>
+                <div class="p-8">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <span id="modalCategory" class="text-sm text-yellow-600 font-medium uppercase tracking-wider"></span>
+                            <h2 id="modalTitle" class="text-3xl font-bold serif mt-1"></h2>
+                        </div>
+                        <span id="modalPrice" class="text-2xl font-bold text-gray-900"></span>
+                    </div>
+                    <p id="modalDescription" class="text-gray-600 mb-6 leading-relaxed"></p>
+                    
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Tamanho</label>
+                        <div class="flex gap-2" id="sizeSelector">
+                            <button class="size-btn w-10 h-10 rounded-lg border border-gray-300 flex items-center justify-center font-medium hover:border-gray-900" data-size="P">P</button>
+                            <button class="size-btn w-10 h-10 rounded-lg border border-gray-300 flex items-center justify-center font-medium hover:border-gray-900 active" data-size="M">M</button>
+                            <button class="size-btn w-10 h-10 rounded-lg border border-gray-300 flex items-center justify-center font-medium hover:border-gray-900" data-size="G">G</button>
+                            <button class="size-btn w-10 h-10 rounded-lg border border-gray-300 flex items-center justify-center font-medium hover:border-gray-900" data-size="GG">GG</button>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Quantidade</label>
+                        <div class="flex items-center gap-3">
+                            <button onclick="updateQuantity(-1)" class="w-10 h-10 rounded-lg border border-gray-300 flex items-center justify-center hover:bg-gray-100">
+                                <i class="fas fa-minus text-sm"></i>
+                            </button>
+                            <span id="modalQuantity" class="text-xl font-medium w-8 text-center">1</span>
+                            <button onclick="updateQuantity(1)" class="w-10 h-10 rounded-lg border border-gray-300 flex items-center justify-center hover:bg-gray-100">
+                                <i class="fas fa-plus text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button onclick="addToCartFromModal()" class="w-full bg-gray-900 text-white py-4 rounded-lg font-medium hover:bg-gray-800 transition-all flex items-center justify-center gap-2">
+                        <i class="fas fa-shopping-bag"></i>
+                        Adicionar ao Carrinho
+                    </button>
+                    
+                    <div class="mt-6 pt-6 border-t border-gray-200">
+                        <div class="flex items-center gap-4 text-sm text-gray-600">
+                            <span class="flex items-center gap-1"><i class="fas fa-truck"></i> Frete grátis acima de R$ 299</span>
+                            <span class="flex items-center gap-1"><i class="fas fa-undo"></i> Devolução em 30 dias</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div id="cartSidebar" class="cart-slide fixed inset-y-0 right-0 w-full md:w-96 bg-white shadow-2xl z-50 flex flex-col">
+        <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+            <h2 class="text-xl font-bold serif">Seu Carrinho</h2>
+            <button onclick="toggleCart()" class="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div id="cartItems" class="flex-1 overflow-y-auto p-6 space-y-4">
+        </div>
+        
+        <div class="p-6 border-t border-gray-200 bg-gray-50">
+            <div class="space-y-2 mb-4">
+                <div class="flex justify-between text-gray-600">
+                    <span>Subtotal</span>
+                    <span id="cartSubtotal">R$ 0,00</span>
+                </div>
+                <div class="flex justify-between text-gray-600">
+                    <span>Frete</span>
+                    <span id="cartShipping">Calculado no checkout</span>
+                </div>
+                <div class="flex justify-between text-xl font-bold pt-2 border-t border-gray-300">
+                    <span>Total</span>
+                    <span id="cartTotal">R$ 0,00</span>
+                </div>
+            </div>
+            <button onclick="checkout()" class="w-full bg-gray-900 text-white py-3 rounded-lg font-medium hover:bg-gray-800 transition-colors">
+                Finalizar Compra
+            </button>
+            <button onclick="toggleCart()" class="w-full mt-2 text-gray-600 py-2 hover:text-gray-900">
+                Continuar Comprando
+            </button>
+        </div>
+    </div>
+    
+    <div id="cartOverlay" onclick="toggleCart()" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden"></div>
+
+    <!-- Admin Panel (Hidden by default) -->
+    <div id="adminPanel" class="hidden min-h-screen bg-gray-100">
+        <aside class="admin-sidebar fixed left-0 top-0 h-full w-64 text-white z-30 transform -translate-x-full md:translate-x-0 transition-transform">
+            <div class="p-6 border-b border-gray-700">
+                <h1 class="text-2xl font-bold serif text-gradient">MODA VIVA</h1>
+                <p class="text-xs text-gray-400 mt-1">Painel Administrativo</p>
+            </div>
+            
+            <nav class="p-4 space-y-2">
+                <button onclick="showAdminSection('dashboard')" class="admin-nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition-colors flex items-center gap-3 active bg-white bg-opacity-10" data-section="dashboard">
+                    <i class="fas fa-chart-line w-5"></i>
+                    Dashboard
+                </button>
+                <button onclick="showAdminSection('products')" class="admin-nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition-colors flex items-center gap-3" data-section="products">
+                    <i class="fas fa-tshirt w-5"></i>
+                    Produtos
+                </button>
+                <button onclick="showAdminSection('orders')" class="admin-nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition-colors flex items-center gap-3" data-section="orders">
+                    <i class="fas fa-shopping-bag w-5"></i>
+                    Pedidos
+                </button>
+                <button onclick="showAdminSection('customers')" class="admin-nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition-colors flex items-center gap-3" data-section="customers">
+                    <i class="fas fa-users w-5"></i>
+                    Clientes
+                </button>
+                <button onclick="showAdminSection('settings')" class="admin-nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition-colors flex items-center gap-3" data-section="settings">
+                    <i class="fas fa-cog w-5"></i>
+                    Configurações
+                </button>
+            </nav>
+            
+            <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-700">
+                <button onclick="logoutAdmin()" class="w-full px-4 py-2 text-left text-red-400 hover:bg-red-400 hover:bg-opacity-10 rounded-lg transition-colors flex items-center gap-3">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Sair
+                </button>
+            </div>
+        </aside>
+
+        <main class="md:ml-64 min-h-screen">
+            <header class="bg-white shadow-sm sticky top-0 z-20 px-8 py-4 flex justify-between items-center">
+                <div class="flex items-center gap-4">
+                    <button onclick="toggleAdminSidebar()" class="md:hidden text-gray-600">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <h2 id="adminTitle" class="text-xl font-bold">Dashboard</h2>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button onclick="showStore()" class="text-gray-600 hover:text-gray-900 flex items-center gap-2">
+                        <i class="fas fa-store"></i>
+                        <span class="hidden sm:inline">Ver Loja</span>
+                    </button>
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-yellow-400 to-yellow-600 flex items-center justify-center text-white font-bold text-sm">
+                        A
+                    </div>
+                </div>
+            </header>
+
+            <div class="p-8">
+                <div id="adminDashboard" class="admin-section space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="admin-card p-6">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-gray-500 text-sm">Vendas Hoje</p>
+                                    <h3 class="text-2xl font-bold mt-1">R$ 3.450,00</h3>
+                                    <p class="text-green-500 text-sm mt-1 flex items-center gap-1">
+                                        <i class="fas fa-arrow-up"></i> 12% vs ontem
+                                    </p>
+                                </div>
+                                <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center text-green-600">
+                                    <i class="fas fa-dollar-sign text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="admin-card p-6">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-gray-500 text-sm">Pedidos</p>
+                                    <h3 class="text-2xl font-bold mt-1">24</h3>
+                                    <p class="text-green-500 text-sm mt-1 flex items-center gap-1">
+                                        <i class="fas fa-arrow-up"></i> 8% vs ontem
+                                    </p>
+                                </div>
+                                <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                                    <i class="fas fa-shopping-bag text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="admin-card p-6">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-gray-500 text-sm">Novos Clientes</p>
+                                    <h3 class="text-2xl font-bold mt-1">18</h3>
+                                    <p class="text-red-500 text-sm mt-1 flex items-center gap-1">
+                                        <i class="fas fa-arrow-down"></i> 3% vs ontem
+                                    </p>
+                                </div>
+                                <div class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center text-purple-600">
+                                    <i class="fas fa-users text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="admin-card p-6">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-gray-500 text-sm">Produtos</p>
+                                    <h3 class="text-2xl font-bold mt-1" id="totalProducts">0</h3>
+                                    <p class="text-gray-500 text-sm mt-1">Ativos na loja</p>
+                                </div>
+                                <div class="w-12 h-12 rounded-full bg-yellow-100 flex items-center justify-center text-yellow-600">
+                                    <i class="fas fa-tshirt text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid lg:grid-cols-3 gap-6">
+                        <div class="admin-card p-6 lg:col-span-2">
+                            <h3 class="font-bold text-lg mb-4">Vendas dos Últimos 7 Dias</h3>
+                            <div class="h-64 flex items-end justify-between gap-2">
+                                <div class="flex-1 flex flex-col items-center gap-2">
+                                    <div class="w-full bg-gray-200 rounded-t-lg relative h-48 overflow-hidden">
+                                        <div class="chart-bar absolute bottom-0 w-full bg-gradient-to-t from-gray-900 to-gray-700 rounded-t-lg" style="height: 60%"></div>
+                                    </div>
+                                    <span class="text-xs text-gray-500">Seg</span>
+                                </div>
+                                <div class="flex-1 flex flex-col items-center gap-2">
+                                    <div class="w-full bg-gray-200 rounded-t-lg relative h-48 overflow-hidden">
+                                        <div class="chart-bar absolute bottom-0 w-full bg-gradient-to-t from-gray-900 to-gray-700 rounded-t-lg" style="height: 80%"></div>
+                                    </div>
+                                    <span class="text-xs text-gray-500">Ter</span>
+                                </div>
+                                <div class="flex-1 flex flex-col items-center gap-2">
+                                    <div class="w-full bg-gray-200 rounded-t-lg relative h-48 overflow-hidden">
+                                        <div class="chart-bar absolute bottom-0 w-full bg-gradient-to-t from-gray-900 to-gray-700 rounded-t-lg" style="height: 45%"></div>
+                                    </div>
+                                    <span class="text-xs text-gray-500">Qua</span>
+                                </div>
+                                <div class="flex-1 flex flex-col items-center gap-2">
+                                    <div class="w-full bg-gray-200 rounded-t-lg relative h-48 overflow-hidden">
+                                        <div class="chart-bar absolute bottom-0 w-full bg-gradient-to-t from-gray-900 to-gray-700 rounded-t-lg" style="height: 90%"></div>
+                                    </div>
+                                    <span class="text-xs text-gray-500">Qui</span>
+                                </div>
+                                <div class="flex-1 flex flex-col items-center gap-2">
+                                    <div class="w-full bg-gray-200 rounded-t-lg relative h-48 overflow-hidden">
+                                        <div class="chart-bar absolute bottom-0 w-full bg-gradient-to-t from-gray-900 to-gray-700 rounded-t-lg" style="height: 70%"></div>
+                                    </div>
+                                    <span class="text-xs text-gray-500">Sex</span>
+                                </div>
+                                <div class="flex-1 flex flex-col items-center gap-2">
+                                    <div class="w-full bg-gray-200 rounded-t-lg relative h-48 overflow-hidden">
+                                        <div class="chart-bar absolute bottom-0 w-full bg-gradient-to-t from-gray-900 to-gray-700 rounded-t-lg" style="height: 95%"></div>
+                                    </div>
+                                    <span class="text-xs text-gray-500">Sáb</span>
+                                </div>
+                                <div class="flex-1 flex flex-col items-center gap-2">
+                                    <div class="w-full bg-gray-200 rounded-t-lg relative h-48 overflow-hidden">
+                                        <div class="chart-bar absolute bottom-0 w-full bg-gradient-to-t from-yellow-600 to-yellow-400 rounded-t-lg" style="height: 85%"></div>
+                                    </div>
+                                    <span class="text-xs text-gray-500 font-bold">Dom</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="admin-card p-6">
+                            <h3 class="font-bold text-lg mb-4">Produtos Mais Vendidos</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-12 h-12 rounded-lg bg-gray-200 flex-shrink-0 overflow-hidden">
+                                        <img src="https://images.unsplash.com/photo-1594938298603-c8148c4729d7?w=100&h=100&fit=crop" class="w-full h-full object-cover">
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="font-medium text-sm">Blazer Elegance</p>
+                                        <p class="text-xs text-gray-500">45 vendas</p>
+                                    </div>
+                                    <span class="font-bold text-sm">R$ 4.950</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <div class="w-12 h-12 rounded-lg bg-gray-200 flex-shrink-0 overflow-hidden">
+                                        <img src="https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=100&h=100&fit=crop" class="w-full h-full object-cover">
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="font-medium text-sm">Camisa Premium</p>
+                                        <p class="text-xs text-gray-500">32 vendas</p>
+                                    </div>
+                                    <span class="font-bold text-sm">R$ 1.280</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <div class="w-12 h-12 rounded-lg bg-gray-200 flex-shrink-0 overflow-hidden">
+                                        <img src="https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=100&h=100&fit=crop" class="w-full h-full object-cover">
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="font-medium text-sm">Calça Slim Fit</p>
+                                        <p class="text-xs text-gray-500">28 vendas</p>
+                                    </div>
+                                    <span class="font-bold text-sm">R$ 1.960</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="admin-card p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-lg">Pedidos Recentes</h3>
+                            <button onclick="showAdminSection('orders')" class="text-yellow-600 hover:text-yellow-700 text-sm font-medium">Ver todos</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="text-left text-sm text-gray-500 border-b border-gray-200">
+                                        <th class="pb-3 font-medium">Pedido</th>
+                                        <th class="pb-3 font-medium">Cliente</th>
+                                        <th class="pb-3 font-medium">Data</th>
+                                        <th class="pb-3 font-medium">Status</th>
+                                        <th class="pb-3 font-medium text-right">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-sm">
+                                    <tr class="border-b border-gray-100">
+                                        <td class="py-3 font-medium">#2458</td>
+                                        <td class="py-3">Maria Silva</td>
+                                        <td class="py-3 text-gray-500">Hoje, 14:30</td>
+                                        <td class="py-3"><span class="px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs">Pendente</span></td>
+                                        <td class="py-3 text-right font-medium">R$ 299,90</td>
+                                    </tr>
+                                    <tr class="border-b border-gray-100">
+                                        <td class="py-3 font-medium">#2457</td>
+                                        <td class="py-3">João Santos</td>
+                                        <td class="py-3 text-gray-500">Hoje, 11:15</td>
+                                        <td class="py-3"><span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs">Pago</span></td>
+                                        <td class="py-3 text-right font-medium">R$ 459,80</td>
+                                    </tr>
+                                    <tr class="border-b border-gray-100">
+                                        <td class="py-3 font-medium">#2456</td>
+                                        <td class="py-3">Ana Costa</td>
+                                        <td class="py-3 text-gray-500">Ontem, 16:45</td>
+                                        <td class="py-3"><span class="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs">Enviado</span></td>
+                                        <td class="py-3 text-right font-medium">R$ 189,90</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="adminProducts" class="admin-section hidden space-y-6">
+                    <div class="flex justify-between items-center">
+                        <div class="flex gap-4">
+                            <input type="text" placeholder="Buscar produtos..." class="px-4 py-2 border rounded-lg w-64 focus:ring-2 focus:ring-yellow-600 focus:border-transparent">
+                            <select class="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-yellow-600 focus:border-transparent">
+                                <option>Todas categorias</option>
+                                <option>Masculino</option>
+                                <option>Feminino</option>
+                                <option>Acessórios</option>
+                            </select>
+                        </div>
+                        <button onclick="openAddProductModal()" class="bg-gray-900 text-white px-6 py-2 rounded-lg hover:bg-gray-800 transition-colors flex items-center gap-2">
+                            <i class="fas fa-plus"></i>
+                            Novo Produto
+                        </button>
+                    </div>
+
+                    <div class="admin-card overflow-hidden">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr class="text-left text-sm text-gray-500">
+                                    <th class="p-4 font-medium">Produto</th>
+                                    <th class="p-4 font-medium">Categoria</th>
+                                    <th class="p-4 font-medium">Preço</th>
+                                    <th class="p-4 font-medium">Estoque</th>
+                                    <th class="p-4 font-medium">Status</th>
+                                    <th class="p-4 font-medium text-right">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminProductsList" class="text-sm">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="adminOrders" class="admin-section hidden space-y-6">
+                    <div class="flex gap-4">
+                        <input type="text" placeholder="Buscar pedidos..." class="px-4 py-2 border rounded-lg w-64 focus:ring-2 focus:ring-yellow-600 focus:border-transparent">
+                        <select class="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-yellow-600 focus:border-transparent">
+                            <option>Todos os status</option>
+                            <option>Pendente</option>
+                            <option>Pago</option>
+                            <option>Enviado</option>
+                            <option>Entregue</option>
+                        </select>
+                    </div>
+                    
+                    <div class="admin-card p-8 text-center text-gray-500">
+                        <i class="fas fa-box-open text-4xl mb-4 text-gray-300"></i>
+                        <p>Selecione um pedido para ver detalhes</p>
+                    </div>
+                </div>
+
+                <div id="adminCustomers" class="admin-section hidden space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="admin-card p-6 text-center">
+                            <div class="w-16 h-16 rounded-full bg-gray-200 mx-auto mb-4 overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop" class="w-full h-full object-cover">
+                            </div>
+                            <h3 class="font-bold">Maria Silva</h3>
+                            <p class="text-sm text-gray-500">maria@email.com</p>
+                            <p class="text-sm text-gray-500 mt-1">12 pedidos • R$ 2.450,00</p>
+                            <button class="mt-4 text-yellow-600 text-sm font-medium hover:text-yellow-700">Ver detalhes</button>
+                        </div>
+                        <div class="admin-card p-6 text-center">
+                            <div class="w-16 h-16 rounded-full bg-gray-200 mx-auto mb-4 overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop" class="w-full h-full object-cover">
+                            </div>
+                            <h3 class="font-bold">João Santos</h3>
+                            <p class="text-sm text-gray-500">joao@email.com</p>
+                            <p class="text-sm text-gray-500 mt-1">8 pedidos • R$ 1.890,00</p>
+                            <button class="mt-4 text-yellow-600 text-sm font-medium hover:text-yellow-700">Ver detalhes</button>
+                        </div>
+                        <div class="admin-card p-6 text-center">
+                            <div class="w-16 h-16 rounded-full bg-gray-200 mx-auto mb-4 overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop" class="w-full h-full object-cover">
+                            </div>
+                            <h3 class="font-bold">Ana Costa</h3>
+                            <p class="text-sm text-gray-500">ana@email.com</p>
+                            <p class="text-sm text-gray-500 mt-1">5 pedidos • R$ 980,00</p>
+                            <button class="mt-4 text-yellow-600 text-sm font-medium hover:text-yellow-700">Ver detalhes</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="adminSettings" class="admin-section hidden space-y-6">
+                    <div class="admin-card p-6 max-w-2xl">
+                        <h3 class="font-bold text-lg mb-6">Configurações da Loja</h3>
+                        <form class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Nome da Loja</label>
+                                <input type="text" value="MODA VIVA" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-yellow-600 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Email de Contato</label>
+                                <input type="email" value="contato@modaviva.com" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-yellow-600 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Telefone</label>
+                                <input type="text" value="(11) 99999-9999" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-yellow-600 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Endereço</label>
+                                <textarea class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-yellow-600 focus:border-transparent" rows="3">Rua da Moda, 123 - São Paulo, SP</textarea>
+                            </div>
+                            <button type="button" onclick="showToast('Configurações salvas com sucesso!')" class="bg-gray-900 text-white px-6 py-2 rounded-lg hover:bg-gray-800 transition-colors">
+                                Salvar Alterações
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Store Front -->
+    <div id="storeFront">
+        <nav class="fixed w-full z-30 glass border-b border-gray-200 transition-all duration-300" id="navbar">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-20">
+                    <div class="flex items-center gap-8">
+                        <button onclick="toggleMobileMenu()" class="lg:hidden text-gray-700">
+                            <i class="fas fa-bars text-xl"></i>
+                        </button>
+                        <a href="#" onclick="showStore()" class="text-2xl font-bold serif tracking-tight text-gray-900">
+                            MODA <span class="text-yellow-600">VIVA</span>
+                        </a>
+                        <div class="hidden lg:flex items-center gap-8">
+                            <a href="#masculino" class="nav-link text-gray-700 hover:text-gray-900 font-medium py-2">Masculino</a>
+                            <a href="#feminino" class="nav-link text-gray-700 hover:text-gray-900 font-medium py-2">Feminino</a>
+                            <a href="#acessorios" class="nav-link text-gray-700 hover:text-gray-900 font-medium py-2">Acessórios</a>
+                            <a href="#novidades" class="nav-link text-gray-700 hover:text-gray-900 font-medium py-2">Novidades</a>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-6">
+                        <button class="text-gray-700 hover:text-gray-900 hidden sm:block">
+                            <i class="fas fa-search text-lg"></i>
+                        </button>
+                        <button onclick="openLoginModal()" class="text-gray-700 hover:text-gray-900 hidden sm:block" title="Acesso Admin">
+                            <i class="fas fa-user text-lg"></i>
+                        </button>
+                        <button onclick="toggleCart()" class="text-gray-700 hover:text-gray-900 relative">
+                            <i class="fas fa-shopping-bag text-lg"></i>
+                            <span id="cartCount" class="absolute -top-2 -right-2 bg-yellow-600 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-medium">0</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="mobileMenu" class="lg:hidden hidden border-t border-gray-200 bg-white">
+                <div class="px-4 py-4 space-y-3">
+                    <a href="#masculino" class="block text-gray-700 font-medium py-2">Masculino</a>
+                    <a href="#feminino" class="block text-gray-700 font-medium py-2">Feminino</a>
+                    <a href="#acessorios" class="block text-gray-700 font-medium py-2">Acessórios</a>
+                    <a href="#novidades" class="block text-gray-700 font-medium py-2">Novidades</a>
+                    <hr class="border-gray-200">
+                    <button onclick="openLoginModal()" class="block text-gray-700 font-medium py-2 w-full text-left">Acesso Administrativo</button>
+                </div>
+            </div>
+        </nav>
+
+        <section class="hero-gradient text-white pt-32 pb-20 px-4 sm:px-6 lg:px-8 min-h-screen flex items-center">
+            <div class="max-w-7xl mx-auto w-full grid lg:grid-cols-2 gap-12 items-center">
+                <div class="space-y-8 fade-in">
+                    <span class="inline-block px-4 py-2 bg-white bg-opacity-10 rounded-full text-sm font-medium tracking-wider uppercase">Nova Coleção 2024</span>
+                    <h1 class="text-5xl sm:text-6xl lg:text-7xl font-bold serif leading-tight">
+                        Estilo que <br>
+                        <span class="text-gradient">Transcende</span>
+                    </h1>
+                    <p class="text-lg text-gray-300 max-w-lg leading-relaxed">
+                        Descubra peças exclusivas que combinam elegância atemporal com tendências contemporâneas. Sua nova história de estilo começa aqui.
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <a href="#produtos" class="bg-white text-gray-900 px-8 py-4 rounded-full font-medium hover:bg-gray-100 transition-all transform hover:scale-105 flex items-center gap-2">
+                            Explorar Coleção
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                        <a href="#lookbook" class="border border-white border-opacity-30 text-white px-8 py-4 rounded-full font-medium hover:bg-white hover:bg-opacity-10 transition-all">
+                            Ver Lookbook
+                        </a>
+                    </div>
+                    <div class="flex items-center gap-8 pt-8 border-t border-white border-opacity-20">
+                        <div>
+                            <p class="text-3xl font-bold">2k+</p>
+                            <p class="text-sm text-gray-400">Produtos</p>
+                        </div>
+                        <div>
+                            <p class="text-3xl font-bold">15k+</p>
+                            <p class="text-sm text-gray-400">Clientes</p>
+                        </div>
+                        <div>
+                            <p class="text-3xl font-bold">4.9</p>
+                            <p class="text-sm text-gray-400">Avaliação</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative hidden lg:block">
+                    <div class="absolute inset-0 bg-gradient-to-r from-yellow-600 to-yellow-400 rounded-full opacity-20 blur-3xl animate-pulse"></div>
+                    <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&h=1000&fit=crop" alt="Fashion Model" class="relative rounded-2xl shadow-2xl transform hover:scale-105 transition-transform duration-700 object-cover h-[600px] w-full">
+                </div>
+            </div>
+        </section>
+
+        <section class="py-20 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold serif mb-4">Categorias em Destaque</h2>
+                    <p class="text-gray-600 max-w-2xl mx-auto">Explore nossas coleções curadas para cada ocasião e estilo de vida.</p>
+                </div>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="group relative overflow-hidden rounded-2xl cursor-pointer" onclick="filterByCategory('masculino')">
+                        <img src="https://images.unsplash.com/photo-1617137968427-85924c800a22?w=600&h=800&fit=crop" class="w-full h-96 object-cover transform group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-80"></div>
+                        <div class="absolute bottom-0 left-0 right-0 p-8">
+                            <h3 class="text-2xl font-bold text-white mb-2">Masculino</h3>
+                            <p class="text-gray-300 mb-4">Elegância moderna</p>
+                            <span class="inline-flex items-center text-white font-medium gap-2 group-hover:gap-4 transition-all">
+                                Explorar <i class="fas fa-arrow-right"></i>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="group relative overflow-hidden rounded-2xl cursor-pointer" onclick="filterByCategory('feminino')">
+                        <img src="https://images.unsplash.com/photo-1581044777550-4cfa60707c03?w=600&h=800&fit=crop" class="w-full h-96 object-cover transform group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-80"></div>
+                        <div class="absolute bottom-0 left-0 right-0 p-8">
+                            <h3 class="text-2xl font-bold text-white mb-2">Feminino</h3>
+                            <p class="text-gray-300 mb-4">Sofisticação única</p>
+                            <span class="inline-flex items-center text-white font-medium gap-2 group-hover:gap-4 transition-all">
+                                Explorar <i class="fas fa-arrow-right"></i>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="group relative overflow-hidden rounded-2xl cursor-pointer" onclick="filterByCategory('acessorios')">
+                        <img src="https://images.unsplash.com/photo-1611085583191-a3b181a88401?w=600&h=800&fit=crop" class="w-full h-96 object-cover transform group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-80"></div>
+                        <div class="absolute bottom-0 left-0 right-0 p-8">
+                            <h3 class="text-2xl font-bold text-white mb-2">Acessórios</h3>
+                            <p class="text-gray-300 mb-4">Detalhes que importam</p>
+                            <span class="inline-flex items-center text-white font-medium gap-2 group-hover:gap-4 transition-all">
+                                Explorar <i class="fas fa-arrow-right"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="produtos" class="py-20 bg-gray-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row justify-between items-center mb-12 gap-4">
+                    <div>
+                        <h2 class="text-3xl font-bold serif mb-2">Produtos em Destaque</h2>
+                        <p class="text-gray-600">As peças mais amadas desta temporada</p>
+                    </div>
+                    <div class="flex gap-2 flex-wrap justify-center">
+                        <button onclick="filterByCategory('todos')" class="category-pill active px-6 py-2 rounded-full border border-gray-300 font-medium text-sm hover:border-gray-900" data-category="todos">Todos</button>
+                        <button onclick="filterByCategory('masculino')" class="category-pill px-6 py-2 rounded-full border border-gray-300 font-medium text-sm hover:border-gray-900" data-category="masculino">Masculino</button>
+                        <button onclick="filterByCategory('feminino')" class="category-pill px-6 py-2 rounded-full border border-gray-300 font-medium text-sm hover:border-gray-900" data-category="feminino">Feminino</button>
+                        <button onclick="filterByCategory('acessorios')" class="category-pill px-6 py-2 rounded-full border border-gray-300 font-medium text-sm hover:border-gray-900" data-category="acessorios">Acessórios</button>
+                    </div>
+                </div>
+
+                <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                </div>
+
+                <div class="text-center mt-12">
+                    <button class="border-2 border-gray-900 text-gray-900 px-8 py-3 rounded-full font-medium hover:bg-gray-900 hover:text-white transition-all">
+                        Ver Todos os Produtos
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-20 bg-white border-t border-gray-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid md:grid-cols-4 gap-8 text-center">
+                    <div class="space-y-4">
+                        <div class="w-16 h-16 mx-auto bg-gray-100 rounded-full flex items-center justify-center text-2xl text-gray-900">
+                            <i class="fas fa-truck"></i>
+                        </div>
+                        <h3 class="font-bold">Frete Grátis</h3>
+                        <p class="text-sm text-gray-600">Para compras acima de R$ 299</p>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="w-16 h-16 mx-auto bg-gray-100 rounded-full flex items-center justify-center text-2xl text-gray-900">
+                            <i class="fas fa-undo"></i>
+                        </div>
+                        <h3 class="font-bold">Devolução Fácil</h3>
+                        <p class="text-sm text-gray-600">30 dias para trocar ou devolver</p>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="w-16 h-16 mx-auto bg-gray-100 rounded-full flex items-center justify-center text-2xl text-gray-900">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h3 class="font-bold">Pagamento Seguro</h3>
+                        <p class="text-sm text-gray-600">100% protegido e criptografado</p>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="w-16 h-16 mx-auto bg-gray-100 rounded-full flex items-center justify-center text-2xl text-gray-900">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <h3 class="font-bold">Suporte 24/7</h3>
+                        <p class="text-sm text-gray-600">Atendimento personalizado</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-20 bg-gray-900 text-white">
+            <div class="max-w-4xl mx-auto px-4 text-center">
+                <h2 class="text-3xl font-bold serif mb-4">Receba Novidades em Primeira Mão</h2>
+                <p class="text-gray-400 mb-8">Cadastre-se para receber ofertas exclusivas e lançamentos antes de todos.</p>
+                <form class="flex flex-col sm:flex-row gap-4 max-w-md mx-auto" onsubmit="event.preventDefault(); showToast('Cadastro realizado com sucesso!');">
+                    <input type="email" placeholder="Seu melhor email" class="flex-1 px-6 py-3 rounded-full text-gray-900 focus:outline-none focus:ring-2 focus:ring-yellow-600">
+                    <button type="submit" class="bg-yellow-600 text-white px-8 py-3 rounded-full font-medium hover:bg-yellow-700 transition-colors">
+                        Cadastrar
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <footer class="bg-gray-50 border-t border-gray-200 pt-16 pb-8">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
+                    <div class="col-span-2 md:col-span-1">
+                        <h3 class="text-2xl font-bold serif mb-4">MODA <span class="text-yellow-600">VIVA</span></h3>
+                        <p class="text-gray-600 text-sm mb-4">Moda que expressa quem você é. Qualidade, estilo e sustentabilidade em cada peça.</p>
+                        <div class="flex gap-4">
+                            <a href="#" class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 hover:bg-gray-900 hover:text-white transition-colors">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            <a href="#" class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 hover:bg-gray-900 hover:text-white transition-colors">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                            <a href="#" class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 hover:bg-gray-900 hover:text-white transition-colors">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-bold mb-4">Categorias</h4>
+                        <ul class="space-y-2 text-sm text-gray-600">
+                            <li><a href="#" class="hover:text-gray-900">Masculino</a></li>
+                            <li><a href="#" class="hover:text-gray-900">Feminino</a></li>
+                            <li><a href="#" class="hover:text-gray-900">Acessórios</a></li>
+                            <li><a href="#" class="hover:text-gray-900">Novidades</a></li>
+                            <li><a href="#" class="hover:text-gray-900">Promoções</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold mb-4">Institucional</h4>
+                        <ul class="space-y-2 text-sm text-gray-600">
+                            <li><a href="#" class="hover:text-gray-900">Sobre Nós</a></li>
+                            <li><a href="#" class="hover:text-gray-900">Nossas Lojas</a></li>
+                            <li><a href="#" class="hover:text-gray-900">Trabalhe Conosco</a></li>
+                            <li><a href="#" class="hover:text-gray-900">Sustentabilidade</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold mb-4">Ajuda</h4>
+                        <ul class="space-y-2 text-sm text-gray-600">
+                            <li><a href="#" class="hover:text-gray-900">Central de Ajuda</a></li>
+                            <li><a href="#" class="hover:text-gray-900">Trocas e Devoluções</a></li>
+                            <li><a href="#" class="hover:text-gray-900">Entregas</a></li>
+                            <li><a href="#" class="hover:text-gray-900">Pagamentos</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="border-t border-gray-200 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                    <p class="text-sm text-gray-500">© 2024 Moda Viva. Todos os direitos reservados.</p>
+                    <div class="flex gap-4 text-sm text-gray-500">
+                        <a href="#" class="hover:text-gray-900">Política de Privacidade</a>
+                        <a href="#" class="hover:text-gray-900">Termos de Uso</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        let products = [
+            {
+                id: 1,
+                name: "Blazer Elegance Premium",
+                category: "masculino",
+                price: 599.90,
+                image: "https://images.unsplash.com/photo-1594938298603-c8148c4729d7?w=600&h=800&fit=crop",
+                description: "Blazer masculino de corte slim confeccionado em tecido italiano de alta qualidade. Ideal para ocasiões formais ou looks business casual.",
+                sizes: ["P", "M", "G", "GG"],
+                stock: 15
+            },
+            {
+                id: 2,
+                name: "Vestido Silk Flow",
+                category: "feminino",
+                price: 459.90,
+                image: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600&h=800&fit=crop",
+                description: "Vestido longo em seda pura com caimento fluido. Design minimalista e elegante para eventos especiais.",
+                sizes: ["P", "M", "G"],
+                stock: 8
+            },
+            {
+                id: 3,
+                name: "Camisa Oxford Classic",
+                category: "masculino",
+                price: 289.90,
+                image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&h=800&fit=crop",
+                description: "Camisa social em algodão egípcio 100%, trançado oxford tradicional. Colarinho italiano e punho duplo.",
+                sizes: ["P", "M", "G", "GG", "XG"],
+                stock: 25
+            },
+            {
+                id: 4,
+                name: "Bolsa Heritage Couro",
+                category: "acessorios",
+                price: 789.90,
+                image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&h=800&fit=crop",
+                description: "Bolsa em couro legítimo italiano, forro em camurça. Design atemporal com ferragens em ouro velho.",
+                sizes: ["Único"],
+                stock: 12
+            },
+            {
+                id: 5,
+                name: "Calça Slim Fit Chino",
+                category: "masculino",
+                price: 349.90,
+                image: "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=600&h=800&fit=crop",
+                description: "Calça chino em sarja de algodão stretch, corte slim moderno. Versátil para diversas ocasiões.",
+                sizes: ["38", "40", "42", "44", "46"],
+                stock: 20
+            },
+            {
+                id: 6,
+                name: "Blusa Cashmere Touch",
+                category: "feminino",
+                price: 399.90,
+                image: "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=600&h=800&fit=crop",
+                description: "Blusa em mistura de cashmere e lã merino, toque ultra macio. Gola rolê e mangas longas.",
+                sizes: ["P", "M", "G"],
+                stock: 10
+            },
+            {
+                id: 7,
+                name: "Relógio Classic Steel",
+                category: "acessorios",
+                price: 1299.90,
+                image: "https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=600&h=800&fit=crop",
+                description: "Relógio automático em aço inoxidável 316L, cristal de safira. Resistente à água até 100m.",
+                sizes: ["Único"],
+                stock: 5
+            },
+            {
+                id: 8,
+                name: "Trench Coat Heritage",
+                category: "feminino",
+                price: 899.90,
+                image: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&h=800&fit=crop",
+                description: "Trench coat clássico em gabardine de algodão, forro em xadrez tradicional. Cinto e punhos em couro.",
+                sizes: ["P", "M", "G", "GG"],
+                stock: 7
+            }
+        ];
+
+        let cart = [];
+        let currentModalProduct = null;
+        let currentModalQuantity = 1;
+        let selectedSize = 'M';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProducts();
+            updateCartCount();
+            updateAdminProductsList();
+            
+            window.addEventListener('scroll', () => {
+                const navbar = document.getElementById('navbar');
+                if (window.scrollY > 50) {
+                    navbar.classList.add('shadow-md');
+                } else {
+                    navbar.classList.remove('shadow-md');
+                }
+            });
+        });
+
+        function renderProducts(category = 'todos') {
+            const grid = document.getElementById('productsGrid');
+            const filtered = category === 'todos' ? products : products.filter(p => p.category === category);
+            
+            grid.innerHTML = filtered.map(product => `
+                <div class="product-card bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 group cursor-pointer" onclick="openProductModal(${product.id})">
+                    <div class="relative overflow-hidden aspect-[3/4]">
+                        <img src="${product.image}" alt="${product.name}" class="product-image w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-10 transition-all duration-300"></div>
+                        <button class="absolute bottom-4 right-4 w-12 h-12 bg-white rounded-full shadow-lg flex items-center justify-center text-gray-900 transform translate-y-16 group-hover:translate-y-0 transition-transform duration-300 hover:bg-gray-900 hover:text-white" onclick="event.stopPropagation(); quickAddToCart(${product.id})">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                        ${product.stock < 10 ? `<span class="absolute top-4 left-4 bg-red-500 text-white text-xs px-3 py-1 rounded-full">Últimas unidades</span>` : ''}
+                    </div>
+                    <div class="p-6">
+                        <p class="text-xs text-gray-500 uppercase tracking-wider mb-1">${product.category}</p>
+                        <h3 class="font-bold text-gray-900 mb-2 line-clamp-1">${product.name}</h3>
+                        <div class="flex justify-between items-center">
+                            <span class="text-lg font-bold text-gray-900">R$ ${product.price.toFixed(2)}</span>
+                            <div class="flex text-yellow-400 text-xs">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterByCategory(category) {
+            document.querySelectorAll('.category-pill').forEach(pill => {
+                if (pill.dataset.category === category) {
+                    pill.classList.add('active');
+                } else {
+                    pill.classList.remove('active');
+                }
+            });
+            
+            renderProducts(category);
+        }
+
+        function openProductModal(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            currentModalProduct = product;
+            currentModalQuantity = 1;
+            selectedSize = product.sizes[0];
+            
+            document.getElementById('modalImage').src = product.image;
+            document.getElementById('modalCategory').textContent = product.category;
+            document.getElementById('modalTitle').textContent = product.name;
+            document.getElementById('modalPrice').textContent = `R$ ${product.price.toFixed(2)}`;
+            document.getElementById('modalDescription').textContent = product.description;
+            document.getElementById('modalQuantity').textContent = currentModalQuantity;
+            
+            const sizeContainer = document.getElementById('sizeSelector');
+            sizeContainer.innerHTML = product.sizes.map((size, idx) => `
+                <button class="size-btn w-10 h-10 rounded-lg border border-gray-300 flex items-center justify-center font-medium hover:border-gray-900 ${idx === 0 ? 'active' : ''}" 
+                        data-size="${size}" onclick="selectSize('${size}')">${size}</button>
+            `).join('');
+            
+            document.getElementById('productModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeProductModal() {
+            document.getElementById('productModal').classList.add('hidden');
+            document.body.style.overflow = '';
+            currentModalProduct = null;
+        }
+
+        function selectSize(size) {
+            selectedSize = size;
+            document.querySelectorAll('.size-btn').forEach(btn => {
+                if (btn.dataset.size === size) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        function updateQuantity(delta) {
+            const newQty = currentModalQuantity + delta;
+            if (newQty >= 1 && newQty <= 10) {
+                currentModalQuantity = newQty;
+                document.getElementById('modalQuantity').textContent = currentModalQuantity;
+            }
+        }
+
+        function addToCartFromModal() {
+            if (!currentModalProduct) return;
+            
+            addToCart(currentModalProduct, currentModalQuantity, selectedSize);
+            closeProductModal();
+        }
+
+        function quickAddToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (product) {
+                addToCart(product, 1, product.sizes[0]);
+            }
+        }
+
+        function addToCart(product, quantity, size) {
+            const existingItem = cart.find(item => item.id === product.id && item.size === size);
+            
+            if (existingItem) {
+                existingItem.quantity += quantity;
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    image: product.image,
+                    size: size,
+                    quantity: quantity
+                });
+            }
+            
+            updateCartCount();
+            updateCartDisplay();
+            showToast(`${product.name} adicionado ao carrinho!`);
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartCount();
+            updateCartDisplay();
+        }
+
+        function updateCartCount() {
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cartCount').textContent = count;
+        }
+
+        function updateCartDisplay() {
+            const container = document.getElementById('cartItems');
+            
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-gray-500">
+                        <i class="fas fa-shopping-bag text-4xl mb-4 text-gray-300"></i>
+                        <p>Seu carrinho está vazio</p>
+                        <button onclick="toggleCart()" class="mt-4 text-yellow-600 font-medium hover:text-yellow-700">Continuar comprando</button>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = cart.map((item, index) => `
+                    <div class="flex gap-4 slide-in">
+                        <div class="w-20 h-24 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0">
+                            <img src="${item.image}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-medium text-sm line-clamp-1">${item.name}</h4>
+                            <p class="text-xs text-gray-500 mt-1">Tamanho: ${item.size}</p>
+                            <div class="flex justify-between items-center mt-2">
+                                <span class="font-bold">R$ ${(item.price * item.quantity).toFixed(2)}</span>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-sm text-gray-500">Qtd: ${item.quantity}</span>
+                                    <button onclick="removeFromCart(${index})" class="text-red-500 hover:text-red-700 text-sm">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            document.getElementById('cartSubtotal').textContent = `R$ ${subtotal.toFixed(2)}`;
+            document.getElementById('cartTotal').textContent = `R$ ${subtotal.toFixed(2)}`;
+        }
+
+        function toggleCart() {
+            const sidebar = document.getElementById('cartSidebar');
+            const overlay = document.getElementById('cartOverlay');
+            
+            if (sidebar.classList.contains('open')) {
+                sidebar.classList.remove('open');
+                overlay.classList.add('hidden');
+                document.body.style.overflow = '';
+            } else {
+                sidebar.classList.add('open');
+                overlay.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+                updateCartDisplay();
+            }
+        }
+
+        function checkout() {
+            if (cart.length === 0) {
+                showToast('Adicione itens ao carrinho primeiro!');
+                return;
+            }
+            showToast('Redirecionando para o checkout...');
+        }
+
+        function openLoginModal() {
+            document.getElementById('loginModal').classList.remove('hidden');
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.add('hidden');
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('adminEmail').value;
+            const password = document.getElementById('adminPassword').value;
+            
+            if (email === 'admin@modaviva.com' && password === 'admin123') {
+                closeLoginModal();
+                showAdminPanel();
+                showToast('Bem-vindo, Administrador!');
+            } else {
+                showToast('Credenciais inválidas!', 'error');
+            }
+        });
+
+        function showAdminPanel() {
+            document.getElementById('storeFront').classList.add('hidden');
+            document.getElementById('adminPanel').classList.remove('hidden');
+            document.getElementById('totalProducts').textContent = products.length;
+            updateAdminProductsList();
+        }
+
+        function showStore() {
+            document.getElementById('adminPanel').classList.add('hidden');
+            document.getElementById('storeFront').classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        function logoutAdmin() {
+            showStore();
+            showToast('Logout realizado com sucesso!');
+        }
+
+        function showAdminSection(section) {
+            document.querySelectorAll('.admin-section').forEach(s => s.classList.add('hidden'));
+            document.getElementById('admin' + section.charAt(0).toUpperCase() + section.slice(1)).classList.remove('hidden');
+            
+            document.querySelectorAll('.admin-nav-btn').forEach(btn => {
+                if (btn.dataset.section === section) {
+                    btn.classList.add('bg-white', 'bg-opacity-10');
+                } else {
+                    btn.classList.remove('bg-white', 'bg-opacity-10');
+                }
+            });
+            
+            const titles = {
+                'dashboard': 'Dashboard',
+                'products': 'Produtos',
+                'orders': 'Pedidos',
+                'customers': 'Clientes',
+                'settings': 'Configurações'
+            };
+            document.getElementById('adminTitle').textContent = titles[section];
+        }
+
+        function updateAdminProductsList() {
+            const tbody = document.getElementById('adminProductsList');
+            tbody.innerHTML = products.map(product => `
+                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                    <td class="p-4">
+                        <div class="flex items-center gap-3">
+                            <img src="${product.image}" class="w-12 h-12 rounded-lg object-cover">
+                            <span class="font-medium">${product.name}</span>
+                        </div>
+                    </td>
+                    <td class="p-4 capitalize">${product.category}</td>
+                    <td class="p-4">R$ ${product.price.toFixed(2)}</td>
+                    <td class="p-4">${product.stock}</td>
+                    <td class="p-4">
+                        <span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs">Ativo</span>
+                    </td>
+                    <td class="p-4 text-right">
+                        <button onclick="editProduct(${product.id})" class="text-blue-600 hover:text-blue-800 mr-3">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="deleteProduct(${product.id})" class="text-red-600 hover:text-red-800">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openAddProductModal() {
+            const name = prompt('Nome do produto:');
+            if (name) {
+                const newProduct = {
+                    id: products.length + 1,
+                    name: name,
+                    category: 'masculino',
+                    price: 299.90,
+                    image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&h=800&fit=crop',
+                    description: 'Novo produto adicionado',
+                    sizes: ['P', 'M', 'G'],
+                    stock: 10
+                };
+                products.push(newProduct);
+                updateAdminProductsList();
+                renderProducts();
+                document.getElementById('totalProducts').textContent = products.length;
+                showToast('Produto adicionado com sucesso!');
+            }
+        }
+
+        function editProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (product) {
+                const newPrice = prompt('Novo preço:', product.price);
+                if (newPrice) {
+                    product.price = parseFloat(newPrice);
+                    updateAdminProductsList();
+                    renderProducts();
+                    showToast('Produto atualizado!');
+                }
+            }
+        }
+
+        function deleteProduct(id) {
+            if (confirm('Tem certeza que deseja excluir este produto?')) {
+                products = products.filter(p => p.id !== id);
+                updateAdminProductsList();
+                renderProducts();
+                document.getElementById('totalProducts').textContent = products.length;
+                showToast('Produto excluído!');
+            }
+        }
+
+        function toggleAdminSidebar() {
+            const sidebar = document.querySelector('.admin-sidebar');
+            sidebar.classList.toggle('-translate-x-full');
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            
+            toast.className = `toast fixed top-4 right-4 px-6 py-3 rounded-lg shadow-lg z-50 flex items-center gap-2 ${type === 'success' ? 'bg-green-500' : 'bg-red-500'} text-white`;
+            toastMessage.textContent = message;
+            
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        window.onclick = function(event) {
+            const loginModal = document.getElementById('loginModal');
+            const productModal = document.getElementById('productModal');
+            
+            if (event.target === loginModal) {
+                closeLoginModal();
+            }
+            if (event.target === productModal) {
+                closeProductModal();
+            }
+        }
+    </script>
+</body>
+</html>
